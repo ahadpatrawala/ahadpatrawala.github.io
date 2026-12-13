@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AhadDB | Query my career</title>
   <meta name="description"
-    content="Explore Ahad Patrawala's career as a database. BI and data engineering, Vancouver.">
+    content="Explore Ahad's career as a database. Software development and data engineering, Vancouver.">
   <link rel="icon" href="assets/img/favicon.ico">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link href="/css/styles.css" rel="stylesheet">
@@ -17,7 +17,7 @@
     <header>
       <div>
         <h1>AhadDB</h1>
-        <p class="soft">Ahad Patrawala, BI and data engineering, Vancouver</p>
+        <p class="soft">Ahad Patrawala, Developer and data engineer, Vancouver</p>
       </div>
     </header>
     <aside>
@@ -39,10 +39,10 @@
   </div>
   <script>
     const db = {
-      about_me: [["field", "value"], ["role", "Business Intelligence Specialist"], ["location", "Vancouver, BC"], ["focus", "ETL, databases, dashboards, governance"], ["strengths", "Analysis, problem solving, collaboration"]],
-      experience: [["period", "role", "org"], ["2023 to now", "BI Specialist", "PHSA"], ["2020 to 2023", "Technical Support Analyst", "PHSA"], ["2019", "Product Support Engineer (co-op)", "SAP Canada"], ["2018, 2019", "IT Support Technician", "Univ. of the Fraser Valley"]],
-      impact: [["area", "what_i_do"], ["pipelines", "Architect and optimize ETL pipelines and databases"], ["reporting", "Link datasets into unified dashboards and reports"], ["reliability", "Automate monitoring and alerting"], ["people", "Turn stakeholder needs into technical specs"]],
-      skills: [["area", "tools"], ["data", "SQL Server, MySQL, SSIS, SSRS, warehousing"], ["cloud", "AWS, CloudFormation, Docker, ECS, CI/CD"], ["code", "Python, TypeScript, Node.js, Angular, C#, ASP.NET"], ["tools", "Power BI, GitHub, JIRA, VS Code, Visual Studio"]],
+      about_me: [["field", "value"], ["role", "Business Intelligence Specialist and developer"], ["location", "Vancouver, BC"], ["focus", "Web development, automation, ETL, databases, dashboards"], ["strengths", "Analysis, problem solving, collaboration"]],
+      experience: [["period", "role", "org"], ["2023 to " + new Date().getFullYear(), "BI Specialist", "Provincial Health Services Authority"], ["2020 to 2023", "Technical Support Analyst", "Provincial Health Services Authority"], ["2019", "Product Support Engineer (co-op)", "SAP Canada"], ["2018, 2019", "IT Support Technician", "Univ. of the Fraser Valley"]],
+      impact: [["area", "what_i_do"], ["web apps", "Build with TypeScript, Node.js, Angular, React and ASP.NET"], ["delivery", "Ship with Docker, AWS and CI/CD pipelines"], ["pipelines", "Architect and optimize ETL pipelines and databases"], ["reporting", "Link datasets into unified dashboards and reports"], ["reliability", "Automate monitoring and alerting"], ["people", "Turn stakeholder needs into technical specs"]],
+      skills: [["area", "tools"], ["data", "SQL Server, MySQL, SSIS, SSRS, warehousing"], ["cloud", "AWS, CloudFormation, Docker, ECS, CI/CD"], ["frontend", "TypeScript, Angular, React"], ["backend", "Node.js, Python, C#, ASP.NET"], ["tools", "Power BI, GitHub, JIRA, VS Code, Visual Studio"]],
       education: [["years", "degree", "school"], ["2017 to 2019", "Bachelor of Computer Information Systems", "Univ. of the Fraser Valley"], ["2013 to 2016", "BSc Information Technology", "University of Mumbai"]],
       certifications: [["name", "status"], ["AWS Cloud Practitioner", "certified"], ["AWS Data Engineer", "in progress"]],
       contact: [["channel", "address"], ["email", "ahadpatrawala@gmail.com"], ["linkedin", "linkedin.com/in/alahadibrahimpatrawala"], ["github", "github.com/ahadpatrawala"]]
@@ -51,15 +51,19 @@
     function cell(tag, text) { const e = document.createElement(tag); e.textContent = text; return e }
     function run() {
       const q = $('sql').value.trim();
-      const m = q.match(/^select\s+\*\s+from\s+(\w+)(?:\s+where\s+\w+\s+like\s+'%?([^'%]*)%?')?\s*;?$/i);
+      const m = q.match(/^select\s+\*\s+from\s+(\w+)(?:\s+where\s+(\w+)\s*(=|\s+like\s+)\s*'([^']*)')?\s*;?$/i);
       const t = m && Object.hasOwn(db, m[1].toLowerCase()) && db[m[1].toLowerCase()];
+      const col = t && m[2] ? t[0].indexOf(m[2].toLowerCase()) : -1;
       $('out').replaceChildren();
-      if (!t) {
-        $('status').textContent = /^drop|^delete/i.test(q) ? "Permission denied. I worked hard for those rows." : "Try: SELECT * FROM skills; (tables are listed under Tables)";
+      if (!t || (m[2] && col < 0)) {
+        $('status').textContent = /^drop|^delete/i.test(q) ? "Permission denied. I worked hard for those rows." : "Try: SELECT * FROM contact WHERE channel = 'github';";
         return;
       }
-      const word = (m[2] || '').toLowerCase();
-      const rows = t.slice(1).filter(r => r.join(' ').toLowerCase().includes(word));
+      const rows = t.slice(1).filter(r => {
+        if (!m[2]) return true;
+        const have = r[col].toLowerCase(), want = m[4].toLowerCase();
+        return m[3] === '=' ? have === want : have.includes(want.replace(/%/g, ''));
+      });
       const table = document.createElement('table'), head = table.createTHead().insertRow(), body = table.createTBody();
       t[0].forEach(h => head.append(cell('th', h)));
       rows.forEach((r, i) => { const tr = body.insertRow(); tr.style.animationDelay = i * 80 + 'ms'; r.forEach(v => tr.append(cell('td', v))) });
